@@ -1,2 +1,2 @@
 # Decisions
-Follow approved central governance decisions; no new architecture decision is implied by this seed.
+Central governance is canonical. Read [current design direction](ARCHITECTURE.md), [handover](HANDOVER.md) and [governance issue #90](https://github.com/Azesp/azesp-governance/issues/90). Issue #90 tracks knowledge only; architecture acceptance remains to be established. No new dependency pins or API contracts approved here. Record subsequent approved decisions with issue and evidence links.
