@@ -1,0 +1,27 @@
+using Azesp.Forge;
+using System.Text.Json;
+
+string root = Directory.CreateTempSubdirectory().FullName;
+try
+{
+    string a = Path.Combine(root, "a");
+    string b = Path.Combine(root, "b");
+    Catalog.Create(a);
+    Catalog.Create(b);
+    foreach (string path in new[] { "checks.json", "migrations/0001-products.json" })
+    {
+        byte[] bytes = File.ReadAllBytes(Path.Combine(a, path));
+        using var doc = JsonDocument.Parse(bytes);
+        if (!bytes.SequenceEqual(File.ReadAllBytes(Path.Combine(b, path))))
+            throw new Exception("Output is not deterministic");
+    }
+    string existing = Path.Combine(a, "checks.json");
+    File.WriteAllText(existing, "keep");
+    foreach (string output in new[] { a, existing, Path.Combine(root, "missing", "child") })
+    {
+        try { Catalog.Create(output); throw new Exception("Unsafe destination accepted"); }
+        catch (IOException) { }
+    }
+    if (File.ReadAllText(existing) != "keep") throw new Exception("File was replaced");
+}
+finally { Directory.Delete(root, true); }
