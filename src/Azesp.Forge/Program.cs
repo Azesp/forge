@@ -8,7 +8,7 @@ if (args is not ["catalog", var output])
 try
 {
     Catalog.Create(output);
-    Console.WriteLine("Created migrations/0001-products.json and checks.json");
+    Console.WriteLine("Created catalog.xml, migrations/0001-products.json and checks.json");
     return 0;
 }
 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)

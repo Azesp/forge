@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Xml.Linq;
 
 namespace Azesp.Forge;
 
@@ -13,10 +14,29 @@ public static class Catalog
             throw new IOException("Destination unavailable");
 
         var product = new { id = "01900000-0000-7000-8000-000000000001", name = "Tea" };
-        var migration = new { table = "Products", rows = new[] { product } };
+        // These values are fixed synthetic input, never SQL from CLI arguments.
+        var migration = new
+        {
+            Id = "0001-products",
+            Order = 1,
+            Phase = "migration",
+            Sql = $"""
+                CREATE TABLE products (
+                    key bigint PRIMARY KEY,
+                    public_id uuid UNIQUE NOT NULL,
+                    name varchar(128) NOT NULL
+                );
+                INSERT INTO products (key, public_id, name) VALUES (1, '{product.id}', '{product.name}');
+                """
+        };
+        var snapshot = new XElement("Catalog", new XElement("Products",
+            new XElement("Key", 1), new XElement("PublicId", product.id), new XElement("Name", product.name)));
         object[] checks = [
-            new { path = "/products/" + product.id, status = 200, fields = product },
-            new { path = "/products/01900000-0000-7000-8000-000000000002", status = 404 }
+            new { Name = "Fetch product", Method = "GET", RelativePath = "/products/" + product.id,
+                  ExpectedStatus = 200, RequiredFields = new[] { "id", "name" }, ForbiddenPaths = new[] { "$.key" } },
+            new { Name = "Missing product", Method = "GET",
+                  RelativePath = "/products/01900000-0000-7000-8000-000000000002",
+                  ExpectedStatus = 404 }
         ];
         string stage = Path.Combine(parent, ".azesp-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(stage);
@@ -25,6 +45,7 @@ public static class Catalog
             string migrations = Directory.CreateDirectory(Path.Combine(stage, "migrations")).FullName;
             File.WriteAllBytes(Path.Combine(migrations, "0001-products.json"),
                 JsonSerializer.SerializeToUtf8Bytes(migration));
+            snapshot.Save(Path.Combine(stage, "catalog.xml"), SaveOptions.DisableFormatting);
             File.WriteAllBytes(Path.Combine(stage, "checks.json"), JsonSerializer.SerializeToUtf8Bytes(checks));
             Directory.Move(stage, target);
         }
