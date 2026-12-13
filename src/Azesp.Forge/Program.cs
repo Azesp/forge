@@ -1,8 +1,14 @@
 using Azesp.Forge;
 
+if (args is ["verify-product"])
+{
+    using var input = Console.OpenStandardInput();
+    return Catalog.MatchesProduct(input) ? 0 : 1;
+}
+
 if (args is not ["catalog", var output])
 {
-    Console.Error.WriteLine("Usage: Azesp.Forge catalog <new-directory>");
+    Console.Error.WriteLine("Usage: Azesp.Forge catalog <new-directory> | verify-product");
     return 2;
 }
 try

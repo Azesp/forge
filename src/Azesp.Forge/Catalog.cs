@@ -5,6 +5,27 @@ namespace Azesp.Forge;
 
 public static class Catalog
 {
+    private const string ProductId = "01900000-0000-7000-8000-000000000001";
+    private const string ProductName = "Tea";
+
+    // Separate offline check until TestOps supports exact response values.
+    public static bool MatchesProduct(Stream input)
+    {
+        Span<byte> bytes = stackalloc byte[4097];
+        int size = input.ReadAtLeast(bytes, bytes.Length, throwOnEndOfStream: false);
+        if (size == bytes.Length) return false;
+        try
+        {
+            var actual = JsonElement.Parse(bytes[..size]);
+            return actual.ValueKind == JsonValueKind.Object &&
+                actual.EnumerateObject().Count() == 2 &&
+                actual.TryGetProperty("id", out var id) && id.ValueKind == JsonValueKind.String &&
+                actual.TryGetProperty("name", out var name) && name.ValueKind == JsonValueKind.String &&
+                id.ValueEquals(ProductId) && name.ValueEquals(ProductName);
+        }
+        catch (JsonException) { return false; }
+    }
+
     public static void Create(string directory)
     {
         string target = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
@@ -13,7 +34,7 @@ public static class Catalog
             new DirectoryInfo(target).LinkTarget is not null)
             throw new IOException("Destination unavailable");
 
-        var product = new { id = "01900000-0000-7000-8000-000000000001", name = "Tea" };
+        var product = new { id = ProductId, name = ProductName };
         // These values are fixed synthetic input, never SQL from CLI arguments.
         var migration = new
         {
