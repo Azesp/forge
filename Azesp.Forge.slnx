@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Azesp.Forge/Azesp.Forge.csproj" />
+  <Project Path="tests/Azesp.Forge.Smoke/Azesp.Forge.Smoke.csproj" />
+</Solution>

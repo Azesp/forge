@@ -1,4 +1,9 @@
 # Handover
+
+## Development slice
+
+Scaffold deterministic catalog deployment and API tests. See README.md. Local .NET 10.0.405 Release builds and assertions passed on both solution formats. The standalone XML targets Data Access #19. DbOps and TestOps inputs target the proposed #13 library contracts and require independent compatibility checks after review. Independent review pending. No live SQL, licensing or publication acceptance.
+
 Read [governance milestones](https://github.com/Azesp/azesp-governance/blob/main/MILESTONES.md), verify repository state and applicable acceptance gates before selecting work.
 
 ## Next executable work — Independent approved discovery
